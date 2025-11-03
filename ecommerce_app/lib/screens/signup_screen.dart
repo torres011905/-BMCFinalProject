@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+class SignUpScreen extends State<SignUpScreen> {
+  final FirebaseAuth_auth= FirebaseAuth.instance;
+  final FirebaseFirestore_firestore = FirebaseFirestore.instance;
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -23,15 +25,28 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> _signup() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
 
     setState(() => _isLoading = true);
 
     try {
+      final UserCredential userCredential =
       await _auth.createUserWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
+
+      if (userCredential.user! = null){
+        await_firestore.collection('users').doc(userCredential.user!.uid) .set ({
+          'email':_emailController.text.trim(),
+          'role':'user',
+          'createdAt': FieldValue.serverTimastamp(),
+        });
+      }
+
+
       // ✅ AuthWrapper will automatically navigate to HomeScreen
     } on FirebaseAuthException catch (e) {
       String message = 'An error occurred';
